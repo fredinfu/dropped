@@ -367,6 +367,37 @@ code {
   gap: 0.45rem;
 }
 
+.limit-banner {
+  background: linear-gradient(90deg, rgba(251, 191, 36, 0.16), rgba(255, 77, 109, 0.1));
+  border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+  padding: 0.65rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.limit-banner.is-full {
+  background: linear-gradient(90deg, rgba(255, 77, 109, 0.24), rgba(251, 113, 133, 0.08));
+  border-bottom-color: var(--accent);
+}
+
+.limit-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background: var(--warning);
+  color: #1a1203;
+}
+
+.limit-banner.is-full .limit-tag {
+  background: var(--accent);
+  color: #fff;
+}
+
 /* Main Content */
 .main-content {
   width: 100%;

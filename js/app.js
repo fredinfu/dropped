@@ -3,7 +3,7 @@
  * Gestiona navegación, Dashboard, CRUD de pedidos, Calculadora/DMs y Configuración.
  */
 (function (App) {
-  const { ORDER_STATUSES, DELIVERY_OPTIONS, getStatusMeta } = App.Config;
+  const { ORDER_STATUSES, DELIVERY_OPTIONS, LOCAL_LIMITS, getStatusMeta } = App.Config;
   const {
     loadSettings,
     saveSettings,
@@ -139,9 +139,22 @@
   // =========================================================================
   // RENDER: GLOBAL / TOPBAR
   // =========================================================================
+  function isLocalLimitReached() {
+    return state.orders.length >= LOCAL_LIMITS.MAX_ORDERS;
+  }
+
+  function openLimitModal() {
+    $("#limit-firebase-link").href = LOCAL_LIMITS.FIREBASE_APP_URL;
+    $("#limit-modal").classList.remove("hidden");
+  }
+
+  function closeLimitModal() {
+    $("#limit-modal").classList.add("hidden");
+  }
+
   function syncGlobalUI() {
     $("#topbar-exchange-rate").value = state.settings.exchangeRate;
-    $("#nav-orders-count").textContent = state.orders.length;
+    $("#nav-orders-count").textContent = `${state.orders.length}/${LOCAL_LIMITS.MAX_ORDERS}`;
 
     const isDemo = state.mode === "demo";
     $("#demo-banner").classList.toggle("hidden", !isDemo);
@@ -149,6 +162,20 @@
     topBtn.classList.toggle("is-demo", isDemo);
     $("#topbar-mode-label").textContent = isDemo ? "Modo Demo" : "Ver Demo";
     $("#sidebar-mode-btn").textContent = isDemo ? "Iniciar de cero" : "Ver Modo Demo";
+
+    // Banner de límite de 100 pedidos en versión local (aviso desde 80)
+    const count = state.orders.length;
+    const limitBanner = $("#limit-banner");
+    const showLimitBanner = count >= LOCAL_LIMITS.WARN_AT;
+    limitBanner.classList.toggle("hidden", !showLimitBanner);
+    if (showLimitBanner) {
+      const full = count >= LOCAL_LIMITS.MAX_ORDERS;
+      limitBanner.classList.toggle("is-full", full);
+      $("#limit-banner-tag").textContent = `${count} / ${LOCAL_LIMITS.MAX_ORDERS}`;
+      $("#limit-banner-msg").textContent = full
+        ? "Límite de 100 pedidos alcanzado en la versión local. Exporta tu respaldo y continúa en Firebase."
+        : `Llevas ${count} de ${LOCAL_LIMITS.MAX_ORDERS} pedidos en la versión local. Prepara tu respaldo para migrar a Firebase.`;
+    }
 
     updateClientsDatalist();
   }
@@ -193,7 +220,7 @@
       <div class="kpi-card">
         <span class="kpi-label">Clientes / Paquetes</span>
         <span class="kpi-value">${metrics.activeClients} <span style="font-size:0.95rem;color:var(--text-muted);font-weight:600">/ ${metrics.totalOrders}</span></span>
-        <span class="kpi-sub">Clientes activos y paquetes</span>
+        <span class="kpi-sub">Cupo versión local: ${metrics.totalOrders} / ${LOCAL_LIMITS.MAX_ORDERS} pedidos</span>
       </div>
       <div class="kpi-card">
         <span class="kpi-label">Libras Acumuladas</span>
@@ -443,6 +470,12 @@
   }
 
   function openOrderModal(orderId = null) {
+    // Si es un pedido nuevo y ya se alcanzó el límite de 100 pedidos locales, abrir modal de migración a Firebase
+    if (!orderId && isLocalLimitReached()) {
+      openLimitModal();
+      return;
+    }
+
     const form = $("#order-form");
     form.reset();
     $("#order-id").value = "";
@@ -528,6 +561,13 @@
     e.preventDefault();
     const values = readOrderFormValues();
     const existingIdx = state.orders.findIndex((o) => o.id === values.id);
+
+    if (existingIdx < 0 && isLocalLimitReached()) {
+      closeOrderModal();
+      openLimitModal();
+      return;
+    }
+
     const prevOrders = [...state.orders];
 
     if (existingIdx >= 0) {
@@ -1015,6 +1055,12 @@
       reader.onload = () => {
         try {
           const parsed = parseBackupFile(String(reader.result), file.name);
+          if (parsed.orders.length > LOCAL_LIMITS.MAX_ORDERS) {
+            if (closeWelcome) $("#welcome-modal").classList.add("hidden");
+            showToast(`Este respaldo tiene ${parsed.orders.length} pedidos (límite local: ${LOCAL_LIMITS.MAX_ORDERS}). Restáuralo en Firebase.`);
+            openLimitModal();
+            return;
+          }
           if (parsed.settings) {
             state.settings = saveSettings(parsed.settings);
           }
@@ -1086,11 +1132,32 @@
       }
     });
 
+    // Modal y Banner de límite de 100 pedidos / Migración a Firebase
+    $("#limit-banner-export-btn").addEventListener("click", () => {
+      exportBackup(state.settings, state.orders);
+      showToast("Respaldo completo .json descargado");
+    });
+    $("#limit-banner-migrate-btn").addEventListener("click", openLimitModal);
+    $("#limit-modal-close").addEventListener("click", closeLimitModal);
+    $("#limit-modal-ok").addEventListener("click", closeLimitModal);
+    $("#limit-modal").addEventListener("click", (e) => {
+      if (e.target.id === "limit-modal") closeLimitModal();
+    });
+    $("#limit-export-json-btn").addEventListener("click", () => {
+      exportBackup(state.settings, state.orders);
+      showToast("Respaldo completo .json descargado — listo para Firebase");
+    });
+    $("#limit-export-csv-btn").addEventListener("click", () => {
+      exportOrdersCsv(state.orders, state.settings);
+      showToast("Respaldo .csv descargado — listo para Firebase");
+    });
+
     // Cerrar modales con Escape
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         if (!$("#order-modal").classList.contains("hidden")) closeOrderModal();
         if (!$("#receipt-modal").classList.contains("hidden")) closeReceiptLightbox();
+        if (!$("#limit-modal").classList.contains("hidden")) closeLimitModal();
       }
     });
   }

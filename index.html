@@ -109,6 +109,18 @@
         </div>
       </div>
 
+      <!-- Local 100-Order Limit Banner (shown at >= 80 orders) -->
+      <div class="limit-banner hidden" id="limit-banner" role="region" aria-label="Límite de pedidos en versión local">
+        <div class="demo-banner-text">
+          <span class="limit-tag" id="limit-banner-tag">80 / 100</span>
+          <span id="limit-banner-msg">Te acercas al límite de 100 pedidos de la versión local en GitHub Pages.</span>
+        </div>
+        <div class="demo-banner-actions">
+          <button class="btn btn-secondary btn-xs" id="limit-banner-export-btn" type="button">Exportar respaldo</button>
+          <button class="btn btn-primary btn-xs" id="limit-banner-migrate-btn" type="button">Migrar a Firebase</button>
+        </div>
+      </div>
+
       <!-- Views Container -->
       <main class="main-content">
         <!-- VIEW 1: DASHBOARD -->
@@ -663,6 +675,60 @@
       <div class="modal-footer" style="padding:0.85rem 1.25rem;border-top:1px solid var(--border);">
         <a class="btn btn-secondary btn-sm" id="receipt-download-link" download="comprobante-dropped.jpg">Descargar imagen</a>
         <button class="btn btn-primary btn-sm" id="receipt-modal-ok" type="button">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 100-Order Limit / Firebase Migration Modal -->
+  <div class="modal-backdrop hidden" id="limit-modal" role="dialog" aria-modal="true" aria-labelledby="limit-modal-title">
+    <div class="modal-panel welcome-panel">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow" style="margin-bottom:0.15rem;">Límite de Versión Local (100/100)</span>
+          <h2 id="limit-modal-title" style="margin:0;font-size:1.08rem;">Migra tus datos a DROPPED Firebase</h2>
+        </div>
+        <button class="icon-btn" id="limit-modal-close" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="welcome-copy">
+          Alcanzaste el límite de <strong>100 pedidos</strong> de la versión de prueba local en GitHub Pages.
+          Aún puedes consultar, editar estados y ver comprobantes, pero para agregar más pedidos sigue estos 2 pasos:
+        </p>
+
+        <div class="backup-steps" style="margin-top:0;margin-bottom:1rem;">
+          <div class="backup-step-card">
+            <div class="backup-step-head">
+              <span class="step-pill">1</span>
+              <div>
+                <strong>Descarga tu respaldo completo</strong>
+                <p class="step-desc">Incluye tus 100 pedidos, tarifas, casillero y fotografías comprimidas de transferencias.</p>
+              </div>
+            </div>
+            <div class="backup-actions">
+              <button class="btn btn-primary btn-sm" id="limit-export-json-btn" type="button">Exportar JSON (Recomendado)</button>
+              <button class="btn btn-secondary btn-sm" id="limit-export-csv-btn" type="button">Exportar CSV</button>
+            </div>
+          </div>
+
+          <div class="backup-step-card">
+            <div class="backup-step-head">
+              <span class="step-pill step-pill-alt">2</span>
+              <div>
+                <strong>Continúa en la versión con inicio de sesión</strong>
+                <p class="step-desc">Abre DROPPED en Firebase, inicia sesión y sube tu respaldo para sincronizar en la nube sin límite local.</p>
+              </div>
+            </div>
+            <div class="backup-actions">
+              <a class="btn btn-secondary btn-sm" id="limit-firebase-link" href="https://dropped-tgu.web.app" target="_blank" rel="noopener noreferrer">
+                Abrir versión Firebase (dropped-tgu) →
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-ghost btn-sm" id="limit-modal-ok" type="button">Entendido</button>
+        </div>
       </div>
     </div>
   </div>

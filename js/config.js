@@ -13,6 +13,12 @@ window.Dropped = window.Dropped || {};
     LAST_SAVED: "dropped_last_saved_v1"
   };
 
+  const LOCAL_LIMITS = {
+    MAX_ORDERS: 100,
+    WARN_AT: 80,
+    FIREBASE_APP_URL: "https://dropped-tgu.web.app"
+  };
+
   const CURRENT_YEAR = new Date().getFullYear();
 
   const DEFAULT_SETTINGS = {
@@ -140,6 +146,7 @@ window.Dropped = window.Dropped || {};
 
   App.Config = {
     STORAGE_KEYS,
+    LOCAL_LIMITS,
     DEFAULT_SETTINGS,
     ORDER_STATUSES,
     DELIVERY_OPTIONS,
