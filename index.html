@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0d12" />
+  <title>DROPPED — Encomiendas USA → TGU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar (Desktop) -->
+    <aside class="sidebar" aria-label="Navegación principal">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">D</div>
+        <div class="brand-text">
+          <span class="brand-name">DROPPED</span>
+          <span class="brand-sub">NC → TGU</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          </span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="orders" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          </span>
+          <span>Pedidos</span>
+          <span class="nav-badge" id="nav-orders-count">0</span>
+        </button>
+        <button class="nav-item" data-view="calculator" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <span>Cotizar &amp; DMs</span>
+        </button>
+        <button class="nav-item" data-view="settings" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </span>
+          <span>Configuración</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-primary btn-block" id="sidebar-new-order-btn" type="button">
+          + Nuevo Pedido
+        </button>
+        <button class="btn btn-ghost btn-block btn-sm" id="sidebar-copy-locker-btn" type="button">
+          Copiar Dirección USA
+        </button>
+        <button class="btn btn-ghost btn-block btn-sm" id="sidebar-mode-btn" type="button">
+          Iniciar de cero
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <!-- Top Bar (Sticky) -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="brand brand-mobile">
+            <div class="brand-mark" aria-hidden="true">D</div>
+            <span class="brand-name">DROPPED</span>
+          </div>
+          <h1 class="page-title" id="page-title">Dashboard</h1>
+        </div>
+
+        <div class="topbar-right">
+          <button class="mode-pill" id="topbar-mode-btn" type="button" title="Alternar entre Modo Demo y tus datos reales">
+            <span class="mode-dot" aria-hidden="true"></span>
+            <span id="topbar-mode-label">Modo Demo</span>
+          </button>
+          <label class="rate-pill" title="Tasa de cambio USD a HNL">
+            <span class="rate-label">$1 = L</span>
+            <input
+              type="number"
+              id="topbar-exchange-rate"
+              step="0.01"
+              min="1"
+              inputmode="decimal"
+              aria-label="Tasa de cambio en Lempiras"
+            />
+          </label>
+          <button class="btn btn-primary btn-sm topbar-add-btn" id="topbar-new-order-btn" type="button">
+            + Pedido
+          </button>
+        </div>
+      </header>
+
+      <!-- Demo Mode Banner -->
+      <div class="demo-banner" id="demo-banner" role="region" aria-label="Aviso de modo demostración">
+        <div class="demo-banner-text">
+          <span class="demo-tag">MODO DEMO</span>
+          <span>Viendo los 5 pedidos de ejemplo. Tus datos reales se guardan por separado.</span>
+        </div>
+        <div class="demo-banner-actions">
+          <button class="btn btn-ghost btn-xs" id="banner-reset-demo-btn" type="button">Restaurar ejemplos</button>
+          <button class="btn btn-primary btn-xs" id="banner-start-fresh-btn" type="button">Iniciar de cero</button>
+        </div>
+      </div>
+
+      <!-- Views Container -->
+      <main class="main-content">
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view active" aria-labelledby="page-title">
+          <!-- Campaign Deadlines Strip -->
+          <div class="section-block">
+            <div class="section-header">
+              <h2>Fechas Límite de Campaña</h2>
+              <button class="btn-link" id="dash-copy-rules-btn" type="button">Copiar reglas</button>
+            </div>
+            <div class="deadlines-grid" id="dashboard-deadlines"></div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="kpi-grid" id="dashboard-kpis"></div>
+
+          <!-- Suitcase Capacity & Pipeline -->
+          <div class="dashboard-split">
+            <div class="card">
+              <div class="card-header">
+                <h3>Capacidad de Maletas</h3>
+                <span class="pill-muted" id="capacity-label">0 / 50 lb</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="capacity-bar" style="width: 0%"></div>
+              </div>
+              <p class="helper-text" id="capacity-helper"></p>
+
+              <div class="divider"></div>
+
+              <div class="locker-mini">
+                <div class="locker-mini-info">
+                  <span class="eyebrow">Casillero USA Activo</span>
+                  <strong id="dash-locker-name"></strong>
+                  <span class="muted" id="dash-locker-address"></span>
+                  <span class="muted" id="dash-locker-phone"></span>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="dash-copy-locker-btn" type="button">
+                  Copiar
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Estado de Paquetes</h3>
+                <button class="btn-link" data-jump-view="orders" type="button">Ver todos →</button>
+              </div>
+              <div class="pipeline-list" id="dashboard-pipeline"></div>
+            </div>
+          </div>
+
+          <!-- Recent Orders -->
+          <div class="section-block">
+            <div class="section-header">
+              <h2>Pedidos Recientes</h2>
+              <button class="btn-link" data-jump-view="orders" type="button">Gestionar →</button>
+            </div>
+            <div class="recent-list" id="dashboard-recent"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: ORDERS CRUD -->
+        <section id="view-orders" class="view" aria-label="Gestor de Pedidos">
+          <div class="toolbar">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input
+                type="search"
+                id="orders-search"
+                placeholder="Buscar cliente, @IG, producto o tracking..."
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="filter-row">
+              <select id="orders-filter-status" aria-label="Filtrar por estado">
+                <option value="all">Todos los estados</option>
+              </select>
+              <select id="orders-filter-store" aria-label="Filtrar por tienda">
+                <option value="all">Todas las tiendas</option>
+                <option value="Amazon">Amazon</option>
+                <option value="Shein">Shein</option>
+                <option value="eBay">eBay</option>
+                <option value="Sephora">Sephora</option>
+                <option value="Otra">Otra</option>
+              </select>
+              <button class="btn btn-primary" id="orders-new-btn" type="button">+ Nuevo Pedido</button>
+            </div>
+          </div>
+
+          <div class="results-meta" id="orders-results-meta"></div>
+          <div class="orders-grid" id="orders-list"></div>
+        </section>
+
+        <!-- VIEW 3: CALCULATOR & MESSAGE GENERATOR -->
+        <section id="view-calculator" class="view" aria-label="Calculadora y Generador de Mensajes">
+          <div class="calc-layout">
+            <!-- Left: Inputs -->
+            <div class="card">
+              <div class="card-header">
+                <h3>Calculadora Rápida</h3>
+                <button class="btn-link" id="calc-reset-btn" type="button">Limpiar</button>
+              </div>
+
+              <div class="form-group">
+                <label for="calc-order-select">Cargar desde un pedido existente (opcional)</label>
+                <select id="calc-order-select">
+                  <option value="">— Cotización manual rápida —</option>
+                </select>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="calc-client-name">Nombre del cliente</label>
+                  <input type="text" id="calc-client-name" placeholder="Ej. María Fernanda" />
+                </div>
+                <div class="form-group">
+                  <label for="calc-client-phone">Teléfono / WhatsApp</label>
+                  <input type="tel" id="calc-client-phone" placeholder="Ej. 9988-7766 o +504..." inputmode="tel" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="calc-mode">Modalidad</label>
+                <select id="calc-mode">
+                  <option value="weight">Por Libra ($9/lb)</option>
+                  <option value="fixed">Tarifa Fija Especial</option>
+                </select>
+              </div>
+
+              <div id="calc-weight-fields">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="calc-weight-min">Peso estimado / real (lb)</label>
+                    <input type="number" id="calc-weight-min" step="0.1" min="0.1" value="2" inputmode="decimal" />
+                  </div>
+                  <div class="form-group">
+                    <label for="calc-weight-max">Peso máx. rango (opcional)</label>
+                    <input type="number" id="calc-weight-max" step="0.1" min="0.1" placeholder="Ej. 3.5" inputmode="decimal" />
+                  </div>
+                </div>
+              </div>
+
+              <div id="calc-fixed-fields" class="hidden">
+                <div class="form-group">
+                  <label for="calc-fixed-usd">Tarifa fija de envío (USD)</label>
+                  <input type="number" id="calc-fixed-usd" step="1" min="1" value="35" inputmode="decimal" />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="calc-delivery">Entrega en Tegucigalpa</label>
+                  <select id="calc-delivery">
+                    <option value="pickup_kennedy">Pick-up Col. Kennedy (L0)</option>
+                    <option value="pickup_san_angel">Pick-up Col. San Ángel (L0)</option>
+                    <option value="delivery_tgu">Delivery TGU (+L90)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="calc-product-usd">Valor producto (Personal Shopper)</label>
+                  <input type="number" id="calc-product-usd" step="0.01" min="0" placeholder="Opcional (USD)" inputmode="decimal" />
+                </div>
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="calc-deposit-paid" />
+                <span>Anticipo del 50% ya fue pagado</span>
+              </label>
+
+              <!-- Live Estimate Summary -->
+              <div class="calc-summary" id="calc-live-summary"></div>
+            </div>
+
+            <!-- Right: 1-Click Message Templates -->
+            <div class="card">
+              <div class="card-header">
+                <h3>Plantillas de Mensajes (DM / WhatsApp)</h3>
+              </div>
+
+              <div class="template-tabs" role="tablist">
+                <button class="tab-btn active" data-template="quote" type="button">1. Cotización</button>
+                <button class="tab-btn" data-template="address" type="button">2. Dirección USA</button>
+                <button class="tab-btn" data-template="billing" type="button">3. Cobro / Listo</button>
+                <button class="tab-btn" data-template="rules" type="button">4. Reglas y Fechas</button>
+              </div>
+
+              <div class="form-group">
+                <label for="message-preview" class="sr-only">Vista previa del mensaje</label>
+                <textarea id="message-preview" rows="13" spellcheck="false"></textarea>
+              </div>
+
+              <div class="template-actions">
+                <button class="btn btn-primary btn-block" id="copy-message-btn" type="button">
+                  Copiar mensaje al portapapeles
+                </button>
+                <button class="btn btn-whatsapp btn-block" id="send-whatsapp-btn" type="button">
+                  Enviar por WhatsApp
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: SETTINGS & BACKUP -->
+        <section id="view-settings" class="view" aria-label="Configuración y Respaldo">
+          <form id="settings-form" class="settings-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Tarifas y Reglas de Negocio</h3>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="set-rate-lb">Tarifa base por libra (USD)</label>
+                  <input type="number" id="set-rate-lb" step="0.5" min="1" required />
+                </div>
+                <div class="form-group">
+                  <label for="set-min-fee">Tarifa mínima por paquete (USD)</label>
+                  <input type="number" id="set-min-fee" step="0.5" min="1" required />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="set-exchange-rate">Tasa de cambio (L por $1 USD)</label>
+                  <input type="number" id="set-exchange-rate" step="0.01" min="1" required />
+                </div>
+                <div class="form-group">
+                  <label for="set-delivery-hnl">Delivery local TGU (HNL)</label>
+                  <input type="number" id="set-delivery-hnl" step="1" min="0" required />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="set-rounding">Cálculo de fracciones de libra</label>
+                  <select id="set-rounding">
+                    <option value="ceil">Redondear hacia arriba (libra o fracción)</option>
+                    <option value="exact">Fracción exacta (mínimo 1 lb)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="set-capacity">Capacidad meta de maletas (lb)</label>
+                  <input type="number" id="set-capacity" step="1" min="1" required />
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Casillero USA (Knightdale, NC)</h3>
+              </div>
+              <div class="form-group">
+                <label for="set-locker-name">Nombre de recepción</label>
+                <input type="text" id="set-locker-name" required />
+              </div>
+              <div class="form-group">
+                <label for="set-locker-address">Dirección completa</label>
+                <input type="text" id="set-locker-address" required />
+              </div>
+              <div class="form-group">
+                <label for="set-locker-phone">Teléfono USA</label>
+                <input type="text" id="set-locker-phone" required />
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Fechas Límite de Campaña</h3>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="set-date-shein">Cierre Shein</label>
+                  <input type="date" id="set-date-shein" required />
+                </div>
+                <div class="form-group">
+                  <label for="set-date-ebay">Cierre eBay</label>
+                  <input type="date" id="set-date-ebay" required />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="set-date-amazon">Cierre Amazon / Tiendas USA</label>
+                  <input type="date" id="set-date-amazon" required />
+                </div>
+                <div class="form-group">
+                  <label for="set-date-delivery">Inicio entregas TGU</label>
+                  <input type="date" id="set-date-delivery" required />
+                </div>
+              </div>
+              <div class="settings-save-row">
+                <button class="btn btn-primary" type="submit">Guardar configuración</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Respaldo y Restauración</h3>
+              </div>
+              <div class="cache-status-box" id="storage-health-box"></div>
+
+              <div class="backup-steps">
+                <!-- Paso 1: Exportar / Respaldo -->
+                <div class="backup-step-card">
+                  <div class="backup-step-head">
+                    <span class="step-pill">1</span>
+                    <div>
+                      <strong>Guardar respaldo (Exportar)</strong>
+                      <p class="step-desc">Descarga una copia antes de cambiar de celular o limpiar la caché del navegador.</p>
+                    </div>
+                  </div>
+                  <div class="backup-actions">
+                    <button class="btn btn-primary btn-sm" id="export-csv-btn" type="button">
+                      Exportar CSV (Excel)
+                    </button>
+                    <button class="btn btn-secondary btn-sm" id="export-json-btn" type="button">
+                      Exportar JSON (Completo)
+                    </button>
+                  </div>
+                  <span class="step-note">CSV guarda todos los pedidos para Excel/Sheets · JSON guarda pedidos + tarifas + casillero.</span>
+                </div>
+
+                <!-- Paso 2: Importar / Restaurar -->
+                <div class="backup-step-card">
+                  <div class="backup-step-head">
+                    <span class="step-pill step-pill-alt">2</span>
+                    <div>
+                      <strong>Restaurar en este dispositivo (Importar)</strong>
+                      <p class="step-desc">Úsalo al abrir DROPPED en otro celular, PC o en GitHub Pages para continuar con tus pedidos.</p>
+                    </div>
+                  </div>
+                  <div class="backup-actions">
+                    <label class="btn btn-secondary btn-sm file-btn">
+                      Subir archivo (.CSV o .JSON)
+                      <input type="file" id="import-backup-input" accept=".csv,.json,text/csv,application/json" hidden />
+                    </label>
+                    <button class="btn btn-ghost btn-sm" id="open-welcome-btn" type="button">
+                      Ver pantalla de bienvenida
+                    </button>
+                  </div>
+                  <span class="step-note">Al subir el archivo se restaura automáticamente en tu Modo Real.</span>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+              <div class="danger-actions">
+                <button class="btn btn-ghost btn-sm" id="load-demo-btn" type="button">Ver Modo Demo (5 ejemplos)</button>
+                <button class="btn btn-danger-outline btn-sm" id="clear-data-btn" type="button">Borrar todos los pedidos</button>
+              </div>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <!-- Bottom Navigation (Mobile-First) -->
+    <nav class="bottom-nav" aria-label="Navegación móvil">
+      <button class="bottom-nav-item active" data-view="dashboard" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span>Inicio</span>
+      </button>
+      <button class="bottom-nav-item" data-view="orders" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        <span>Pedidos</span>
+      </button>
+      <button class="bottom-nav-item" data-view="calculator" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Cotizar</span>
+      </button>
+      <button class="bottom-nav-item" data-view="settings" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Ajustes</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Order Modal (Create / Edit) -->
+  <div class="modal-backdrop hidden" id="order-modal" role="dialog" aria-modal="true" aria-labelledby="order-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="order-modal-title">Nuevo Pedido</h2>
+        <button class="icon-btn" id="order-modal-close" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+
+      <form id="order-form" class="modal-body">
+        <input type="hidden" id="order-id" />
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="order-client-name">Nombre del cliente *</label>
+            <input type="text" id="order-client-name" list="clients-datalist" placeholder="Ej. Sofía Martínez" required />
+            <datalist id="clients-datalist"></datalist>
+          </div>
+          <div class="form-group">
+            <label for="order-client-contact">Usuario IG / Teléfono *</label>
+            <input type="text" id="order-client-contact" placeholder="@sofia.hn o 9988-7766" required />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="order-store">Tienda de origen</label>
+            <select id="order-store">
+              <option value="Amazon">Amazon</option>
+              <option value="Shein">Shein</option>
+              <option value="eBay">eBay</option>
+              <option value="Sephora">Sephora</option>
+              <option value="Otra">Otra</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="order-status">Estado del pedido</label>
+            <select id="order-status"></select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="order-description">Descripción / Links de productos *</label>
+          <textarea id="order-description" rows="2" placeholder="Ej. Tenis Nike Air Force 1 (Talla 8) + link..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="order-tracking">Número de rastreo (Tracking Number)</label>
+          <input type="text" id="order-tracking" placeholder="Ej. 1Z999AA10123456784" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="order-pricing-mode">Modalidad de cobro</label>
+            <select id="order-pricing-mode">
+              <option value="weight">Por Libra ($9/lb)</option>
+              <option value="fixed">Tarifa Fija Especial (USD)</option>
+            </select>
+          </div>
+          <div class="form-group" id="order-weight-group">
+            <label for="order-weight">Peso en libras (lb)</label>
+            <input type="number" id="order-weight" step="0.1" min="0" value="1" inputmode="decimal" />
+          </div>
+          <div class="form-group hidden" id="order-fixed-group">
+            <label for="order-fixed-fee">Tarifa fija (USD)</label>
+            <input type="number" id="order-fixed-fee" step="1" min="0" value="30" inputmode="decimal" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="order-delivery">Tipo de entrega en Tegucigalpa</label>
+          <select id="order-delivery">
+            <option value="pickup_kennedy">Pick-up Col. Kennedy (L0)</option>
+            <option value="pickup_san_angel">Pick-up Col. San Ángel (L0)</option>
+            <option value="delivery_tgu">Delivery TGU (+L90)</option>
+          </select>
+        </div>
+
+        <!-- Personal Shopper Toggle -->
+        <div class="subpanel">
+          <label class="checkbox-row">
+            <input type="checkbox" id="order-personal-shopper" />
+            <span>Personal Shopper (requiere 50% anticipo del producto)</span>
+          </label>
+          <div id="order-shopper-fields" class="form-row-2 hidden" style="margin-top: 0.75rem;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="order-product-value">Valor del producto (USD)</label>
+              <input type="number" id="order-product-value" step="0.01" min="0" placeholder="0.00" inputmode="decimal" />
+            </div>
+            <div class="form-group" style="margin-bottom: 0; display: flex; align-items: flex-end;">
+              <label class="checkbox-row">
+                <input type="checkbox" id="order-deposit-paid" />
+                <span>Anticipo 50% pagado</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Calculation Preview -->
+        <div class="order-preview-bar" id="order-form-preview"></div>
+
+        <div class="modal-footer">
+          <button class="btn btn-ghost" id="order-modal-cancel" type="button">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Guardar Pedido</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Welcome / Restore Backup Modal (First visit on a new device) -->
+  <div class="modal-backdrop hidden" id="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="welcome-modal-title">
+    <div class="modal-panel welcome-panel">
+      <div class="modal-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">D</div>
+          <div class="brand-text">
+            <h2 id="welcome-modal-title" style="margin:0;font-size:1.05rem;">¡Bienvenido a DROPPED!</h2>
+            <span class="brand-sub">Caché local detectada en este dispositivo</span>
+          </div>
+        </div>
+        <button class="icon-btn" id="welcome-modal-close" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="welcome-copy">
+          Tus pedidos y tarifas se guardan automáticamente en la caché de este navegador (celular o computadora).
+          <strong>¿Tienes un respaldo (.CSV o .JSON) para restaurar y continuar aquí?</strong>
+        </p>
+        <div class="welcome-actions">
+          <label class="btn btn-primary btn-block file-btn">
+            Restaurar respaldo (.CSV / .JSON)
+            <input type="file" id="welcome-import-input" accept=".csv,.json,text/csv,application/json" hidden />
+          </label>
+          <button class="btn btn-secondary btn-block" id="welcome-demo-btn" type="button">
+            Explorar Modo Demo (5 pedidos de ejemplo)
+          </button>
+          <button class="btn btn-ghost btn-block" id="welcome-fresh-btn" type="button">
+            Iniciar de cero en este dispositivo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- Modular Vanilla JS (works on GitHub Pages AND local file://) -->
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/calculations.js"></script>
+  <script src="js/templates.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
