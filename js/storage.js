@@ -41,13 +41,18 @@ window.Dropped = window.Dropped || {};
         if (val) totalBytes += val.length * 2;
       });
 
+      const kbUsed = Math.max(0.1, Math.round((totalBytes / 1024) * 10) / 10);
+      // Límite típico de localStorage: ~5 MB (5120 KB)
+      const percentUsed = Math.min(100, Math.round((kbUsed / 5120) * 1000) / 10);
+
       return {
         available: true,
-        kbUsed: Math.max(0.1, Math.round((totalBytes / 1024) * 10) / 10),
+        kbUsed,
+        percentUsed,
         lastSaved: localStorage.getItem(STORAGE_KEYS.LAST_SAVED) || null
       };
     } catch {
-      return { available: false, kbUsed: 0, lastSaved: null };
+      return { available: false, kbUsed: 0, percentUsed: 0, lastSaved: null };
     }
   }
 
@@ -119,8 +124,92 @@ window.Dropped = window.Dropped || {};
 
   function saveOrders(orders, mode = "live") {
     const key = mode === "demo" ? STORAGE_KEYS.DEMO_ORDERS : STORAGE_KEYS.ORDERS;
-    localStorage.setItem(key, JSON.stringify(orders));
-    touchLastSaved();
+    try {
+      localStorage.setItem(key, JSON.stringify(orders));
+      touchLastSaved();
+      return { ok: true };
+    } catch (err) {
+      return {
+        ok: false,
+        error: "La caché local está llena (~5 MB). Exporta un respaldo .JSON/.CSV y elimina comprobantes antiguos."
+      };
+    }
+  }
+
+  /**
+   * Comprime agresivamente una foto/captura de transferencia enfocada en texto:
+   * - Escala máx. 720px en el lado más largo (texto 100% legible)
+   * - Escala de grises + leve contraste (ahorra espacio y mejora legibilidad de texto)
+   * - Codifica en WebP/JPEG adaptativo apuntando a ~15–40 KB
+   */
+  function compressReceiptImage(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type.startsWith("image/")) {
+        reject(new Error("Selecciona un archivo de imagen válido."));
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("No se pudo leer la imagen."));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("No se pudo procesar la imagen."));
+        img.onload = () => {
+          const MAX_SIDE = 720;
+          let { width, height } = img;
+          if (width > MAX_SIDE || height > MAX_SIDE) {
+            if (width >= height) {
+              height = Math.round((height * MAX_SIDE) / width);
+              width = MAX_SIDE;
+            } else {
+              width = Math.round((width * MAX_SIDE) / height);
+              height = MAX_SIDE;
+            }
+          }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, width);
+          canvas.height = Math.max(1, height);
+          const ctx = canvas.getContext("2d");
+
+          // Fondo blanco por si la captura tiene transparencia
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Escala de grises + contraste suave para lectura nítida de texto bancario
+          if ("filter" in ctx) {
+            ctx.filter = "grayscale(1) contrast(1.22)";
+          }
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          // Probar WebP primero (más ligero), con respaldo a JPEG
+          const testWebp = canvas.toDataURL("image/webp", 0.42);
+          const mime = testWebp.startsWith("data:image/webp") ? "image/webp" : "image/jpeg";
+
+          let dataUrl = mime === "image/webp" ? testWebp : canvas.toDataURL("image/jpeg", 0.42);
+
+          // Si sigue superando ~42 KB, bajar calidad progresivamente
+          const qualities = [0.32, 0.24, 0.18];
+          for (const q of qualities) {
+            if (dataUrl.length <= 56000) break; // ~42 KB en bytes binarios
+            dataUrl = canvas.toDataURL(mime, q);
+          }
+
+          const originalKb = Math.max(1, Math.round(file.size / 1024));
+          const compressedKb = Math.max(1, Math.round((dataUrl.length * 0.75) / 1024));
+          const savingsPct = Math.max(0, Math.round((1 - compressedKb / originalKb) * 100));
+
+          resolve({ dataUrl, originalKb, compressedKb, savingsPct });
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function estimateDataUrlKb(dataUrl) {
+    if (!dataUrl) return 0;
+    return Math.max(1, Math.round((String(dataUrl).length * 0.75) / 1024));
   }
 
   function resetDemoOrders() {
@@ -173,6 +262,7 @@ window.Dropped = window.Dropped || {};
     "productValueUsd",
     "depositPaid",
     "createdAt",
+    "receiptImage",
     "freightUsd_ref",
     "totalHnl_ref",
     "pendingHnl_ref"
@@ -206,6 +296,7 @@ window.Dropped = window.Dropped || {};
         o.productValueUsd ?? 0,
         o.depositPaid ? "true" : "false",
         o.createdAt || new Date().toISOString(),
+        o.receiptImage || "",
         fin ? fin.freightUsd : "",
         fin ? fin.totalHnl : "",
         fin ? fin.pendingHnl : ""
@@ -303,7 +394,8 @@ window.Dropped = window.Dropped || {};
       isPersonalShopper: get(r, "isPersonalShopper").toLowerCase() === "true",
       productValueUsd: Math.max(0, Number(get(r, "productValueUsd", "0")) || 0),
       depositPaid: get(r, "depositPaid").toLowerCase() === "true",
-      createdAt: get(r, "createdAt") || new Date().toISOString()
+      createdAt: get(r, "createdAt") || new Date().toISOString(),
+      receiptImage: get(r, "receiptImage") || ""
     }));
 
     return { format: "csv", settings: null, orders };
@@ -336,6 +428,8 @@ window.Dropped = window.Dropped || {};
     loadOrders,
     saveOrders,
     resetDemoOrders,
+    compressReceiptImage,
+    estimateDataUrlKb,
     getStorageHealth,
     isOnboarded,
     markOnboarded,

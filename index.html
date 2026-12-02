@@ -581,6 +581,27 @@
           </div>
         </div>
 
+        <!-- Comprobante de transferencia / pago -->
+        <div class="subpanel">
+          <div class="receipt-field-head">
+            <label for="order-receipt-input" style="margin:0;font-size:0.84rem;font-weight:600;color:var(--text);">
+              Comprobante de transferencia / pago (opcional)
+            </label>
+            <span class="muted" style="font-size:0.74rem;">Se comprime en B/N para texto (~15–35 KB)</span>
+          </div>
+          <div class="receipt-upload-row">
+            <label class="btn btn-secondary btn-sm file-btn">
+              Subir / Tomar foto
+              <input type="file" id="order-receipt-input" accept="image/*" hidden />
+            </label>
+            <button class="btn btn-ghost btn-xs hidden" id="order-receipt-remove" type="button">Quitar foto</button>
+            <span class="muted" id="order-receipt-meta" style="font-size:0.78rem;">Sin comprobante adjunto</span>
+          </div>
+          <div class="receipt-thumb-wrap hidden" id="order-receipt-preview-wrap">
+            <img id="order-receipt-preview" alt="Vista previa del comprobante de transferencia" />
+          </div>
+        </div>
+
         <!-- Live Calculation Preview -->
         <div class="order-preview-bar" id="order-form-preview"></div>
 
@@ -622,6 +643,26 @@
             Iniciar de cero en este dispositivo
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt Lightbox Modal -->
+  <div class="modal-backdrop hidden" id="receipt-modal" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
+    <div class="modal-panel receipt-lightbox-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="receipt-modal-title" style="margin:0;font-size:1rem;">Comprobante de Transferencia</h2>
+          <span class="muted" id="receipt-modal-sub" style="font-size:0.8rem;"></span>
+        </div>
+        <button class="icon-btn" id="receipt-modal-close" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body receipt-lightbox-body">
+        <img id="receipt-lightbox-img" alt="Comprobante de transferencia" />
+      </div>
+      <div class="modal-footer" style="padding:0.85rem 1.25rem;border-top:1px solid var(--border);">
+        <a class="btn btn-secondary btn-sm" id="receipt-download-link" download="comprobante-dropped.jpg">Descargar imagen</a>
+        <button class="btn btn-primary btn-sm" id="receipt-modal-ok" type="button">Cerrar</button>
       </div>
     </div>
   </div>

@@ -12,6 +12,8 @@
     loadOrders,
     saveOrders,
     resetDemoOrders,
+    compressReceiptImage,
+    estimateDataUrlKb,
     getStorageHealth,
     isOnboarded,
     markOnboarded,
@@ -32,7 +34,8 @@
     search: "",
     filterStatus: "all",
     filterStore: "all",
-    activeTemplate: "quote"
+    activeTemplate: "quote",
+    draftReceiptImage: ""
   };
 
   // Helpers DOM y seguridad XSS
@@ -347,6 +350,11 @@
               <span class="tag">${ord.pricingMode === "fixed" ? `Tarifa fija ${formatUsd(ord.fixedFeeUsd)}` : `${ord.weightLbs} lb (${fin.billableLbs} lb fact.)`}</span>
               <span class="tag">${escapeHtml(deliveryMeta.short)}${fin.deliveryHnl > 0 ? ` +L${fin.deliveryHnl}` : ""}</span>
               ${ord.isPersonalShopper ? `<span class="tag tag-shopper">Personal Shopper ${ord.depositPaid ? "· 50% ✓" : "· 50% pend."}</span>` : ""}
+              ${
+                ord.receiptImage
+                  ? `<button class="receipt-chip" data-view-receipt="${escapeHtml(ord.id)}" type="button" title="Ver comprobante de transferencia">🧾 Comprobante (${estimateDataUrlKb(ord.receiptImage)} KB)</button>`
+                  : ""
+              }
             </div>
 
             <p class="order-desc">${escapeHtml(ord.description)}</p>
@@ -393,10 +401,52 @@
   // =========================================================================
   // MODAL: CREAR / EDITAR PEDIDO
   // =========================================================================
+  function setModalReceiptPreview(dataUrl, customMetaText = "") {
+    state.draftReceiptImage = dataUrl || "";
+    const wrap = $("#order-receipt-preview-wrap");
+    const img = $("#order-receipt-preview");
+    const removeBtn = $("#order-receipt-remove");
+    const meta = $("#order-receipt-meta");
+
+    if (state.draftReceiptImage) {
+      img.src = state.draftReceiptImage;
+      wrap.classList.remove("hidden");
+      removeBtn.classList.remove("hidden");
+      meta.textContent = customMetaText || `Comprobante guardado (${estimateDataUrlKb(state.draftReceiptImage)} KB)`;
+    } else {
+      img.removeAttribute("src");
+      wrap.classList.add("hidden");
+      removeBtn.classList.add("hidden");
+      meta.textContent = "Sin comprobante adjunto";
+    }
+  }
+
+  function openReceiptLightbox(orderId) {
+    const ord = state.orders.find((o) => o.id === orderId);
+    if (!ord || !ord.receiptImage) return;
+    const kb = estimateDataUrlKb(ord.receiptImage);
+    $("#receipt-modal-title").textContent = `Comprobante — ${ord.clientName}`;
+    $("#receipt-modal-sub").textContent = `${ord.store} · ${kb} KB comprimido en caché`;
+    $("#receipt-lightbox-img").src = ord.receiptImage;
+
+    const ext = ord.receiptImage.startsWith("data:image/webp") ? "webp" : "jpg";
+    const safeName = ord.clientName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cliente";
+    const dl = $("#receipt-download-link");
+    dl.href = ord.receiptImage;
+    dl.download = `comprobante-${safeName}.${ext}`;
+
+    $("#receipt-modal").classList.remove("hidden");
+  }
+
+  function closeReceiptLightbox() {
+    $("#receipt-modal").classList.add("hidden");
+  }
+
   function openOrderModal(orderId = null) {
     const form = $("#order-form");
     form.reset();
     $("#order-id").value = "";
+    setModalReceiptPreview("");
 
     if (orderId) {
       const ord = state.orders.find((o) => o.id === orderId);
@@ -416,6 +466,7 @@
       $("#order-personal-shopper").checked = Boolean(ord.isPersonalShopper);
       $("#order-product-value").value = ord.productValueUsd || "";
       $("#order-deposit-paid").checked = Boolean(ord.depositPaid);
+      setModalReceiptPreview(ord.receiptImage || "");
     } else {
       $("#order-modal-title").textContent = "Nuevo Pedido";
       $("#order-status").value = "cotizado";
@@ -468,7 +519,8 @@
       deliveryType: $("#order-delivery").value,
       isPersonalShopper: $("#order-personal-shopper").checked,
       productValueUsd: Math.max(0, Number($("#order-product-value").value) || 0),
-      depositPaid: $("#order-deposit-paid").checked
+      depositPaid: $("#order-deposit-paid").checked,
+      receiptImage: state.draftReceiptImage || ""
     };
   }
 
@@ -476,6 +528,7 @@
     e.preventDefault();
     const values = readOrderFormValues();
     const existingIdx = state.orders.findIndex((o) => o.id === values.id);
+    const prevOrders = [...state.orders];
 
     if (existingIdx >= 0) {
       state.orders[existingIdx] = {
@@ -483,16 +536,21 @@
         ...values,
         updatedAt: new Date().toISOString()
       };
-      showToast("Pedido actualizado");
     } else {
       state.orders.unshift({
         ...values,
         createdAt: new Date().toISOString()
       });
-      showToast("Pedido creado");
     }
 
-    saveOrders(state.orders, state.mode);
+    const res = saveOrders(state.orders, state.mode);
+    if (!res.ok) {
+      state.orders = prevOrders;
+      showToast(res.error);
+      return;
+    }
+
+    showToast(existingIdx >= 0 ? "Pedido actualizado" : "Pedido creado");
     closeOrderModal();
     syncGlobalUI();
     renderCurrentView();
@@ -626,12 +684,13 @@
       ? new Date(health.lastSaved).toLocaleString("es-HN", { dateStyle: "short", timeStyle: "short" })
       : "Ahora";
     const modeLabel = state.mode === "demo" ? "Modo Demo" : "Modo Real";
+    const receiptCount = state.orders.filter((o) => Boolean(o.receiptImage)).length;
     box.innerHTML = `
       <span class="cache-status-left">
         <span class="status-dot" style="background:var(--success)"></span>
         Caché local activa en este dispositivo (${modeLabel})
       </span>
-      <span class="muted">${health.kbUsed} KB · Guardado: ${escapeHtml(lastText)}</span>
+      <span class="muted">${health.kbUsed} KB (${health.percentUsed}%) · ${receiptCount} comprobantes · ${escapeHtml(lastText)}</span>
     `;
   }
 
@@ -801,6 +860,9 @@
 
       const trackBtn = e.target.closest("[data-copy-tracking]");
       if (trackBtn) return copyToClipboard(trackBtn.dataset.copyTracking, "Tracking copiado");
+
+      const receiptBtn = e.target.closest("[data-view-receipt]");
+      if (receiptBtn) return openReceiptLightbox(receiptBtn.dataset.viewReceipt);
     });
 
     // Cambio rápido de estado en tarjeta
@@ -823,6 +885,36 @@
       if (e.target.id === "order-modal") closeOrderModal();
     });
     $("#order-form").addEventListener("submit", handleOrderSubmit);
+
+    // Subir y comprimir foto de comprobante de transferencia
+    $("#order-receipt-input").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      $("#order-receipt-meta").textContent = "Comprimiendo imagen para texto...";
+      try {
+        const result = await compressReceiptImage(file);
+        setModalReceiptPreview(
+          result.dataUrl,
+          `Original ${result.originalKb} KB → Comprimido ${result.compressedKb} KB (-${result.savingsPct}%)`
+        );
+        showToast(`Comprobante comprimido a ${result.compressedKb} KB`);
+      } catch (err) {
+        setModalReceiptPreview("");
+        showToast(err.message || "Error al comprimir la imagen");
+      }
+      e.target.value = "";
+    });
+
+    $("#order-receipt-remove").addEventListener("click", () => {
+      setModalReceiptPreview("");
+    });
+
+    // Lightbox de comprobante
+    $("#receipt-modal-close").addEventListener("click", closeReceiptLightbox);
+    $("#receipt-modal-ok").addEventListener("click", closeReceiptLightbox);
+    $("#receipt-modal").addEventListener("click", (e) => {
+      if (e.target.id === "receipt-modal") closeReceiptLightbox();
+    });
 
     // Autocompletar contacto si el cliente ya existe
     $("#order-client-name").addEventListener("change", (e) => {
@@ -994,10 +1086,11 @@
       }
     });
 
-    // Cerrar modal con Escape
+    // Cerrar modales con Escape
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !$("#order-modal").classList.contains("hidden")) {
-        closeOrderModal();
+      if (e.key === "Escape") {
+        if (!$("#order-modal").classList.contains("hidden")) closeOrderModal();
+        if (!$("#receipt-modal").classList.contains("hidden")) closeReceiptLightbox();
       }
     });
   }
