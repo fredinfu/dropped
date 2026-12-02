@@ -14,8 +14,8 @@ window.Dropped = window.Dropped || {};
   };
 
   const LOCAL_LIMITS = {
-    MAX_ORDERS: 100,
-    WARN_AT: 80,
+    MAX_RECEIPT_PHOTOS: 100,
+    WARN_RECEIPTS_AT: 80,
     FIREBASE_APP_URL: "https://dropped-tgu.web.app"
   };
 

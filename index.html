@@ -109,11 +109,11 @@
         </div>
       </div>
 
-      <!-- Local 100-Order Limit Banner (shown at >= 80 orders) -->
-      <div class="limit-banner hidden" id="limit-banner" role="region" aria-label="Límite de pedidos en versión local">
+      <!-- Local 100-Photo Limit Banner (shown at >= 80 orders with photos) -->
+      <div class="limit-banner hidden" id="limit-banner" role="region" aria-label="Límite de fotos en versión local">
         <div class="demo-banner-text">
-          <span class="limit-tag" id="limit-banner-tag">80 / 100</span>
-          <span id="limit-banner-msg">Te acercas al límite de 100 pedidos de la versión local en GitHub Pages.</span>
+          <span class="limit-tag" id="limit-banner-tag">80 / 100 fotos</span>
+          <span id="limit-banner-msg">Te acercas al límite de 100 pedidos con foto en la versión local.</span>
         </div>
         <div class="demo-banner-actions">
           <button class="btn btn-secondary btn-xs" id="limit-banner-export-btn" type="button">Exportar respaldo</button>
@@ -602,10 +602,13 @@
             <span class="muted" style="font-size:0.74rem;">Se comprime en B/N para texto (~15–35 KB)</span>
           </div>
           <div class="receipt-upload-row">
-            <label class="btn btn-secondary btn-sm file-btn">
+            <label class="btn btn-secondary btn-sm file-btn" id="order-receipt-upload-label">
               Subir / Tomar foto
               <input type="file" id="order-receipt-input" accept="image/*" hidden />
             </label>
+            <button class="btn btn-primary btn-xs hidden" id="order-receipt-limit-btn" type="button">
+              Límite 100 fotos · Migrar a Firebase
+            </button>
             <button class="btn btn-ghost btn-xs hidden" id="order-receipt-remove" type="button">Quitar foto</button>
             <span class="muted" id="order-receipt-meta" style="font-size:0.78rem;">Sin comprobante adjunto</span>
           </div>
@@ -679,20 +682,20 @@
     </div>
   </div>
 
-  <!-- 100-Order Limit / Firebase Migration Modal -->
+  <!-- 100-Photo Limit / Firebase Migration Modal -->
   <div class="modal-backdrop hidden" id="limit-modal" role="dialog" aria-modal="true" aria-labelledby="limit-modal-title">
     <div class="modal-panel welcome-panel">
       <div class="modal-header">
         <div>
-          <span class="eyebrow" style="margin-bottom:0.15rem;">Límite de Versión Local (100/100)</span>
+          <span class="eyebrow" style="margin-bottom:0.15rem;">Límite de Fotos Local (100/100)</span>
           <h2 id="limit-modal-title" style="margin:0;font-size:1.08rem;">Migra tus datos a DROPPED Firebase</h2>
         </div>
         <button class="icon-btn" id="limit-modal-close" type="button" aria-label="Cerrar">&times;</button>
       </div>
       <div class="modal-body">
         <p class="welcome-copy">
-          Alcanzaste el límite de <strong>100 pedidos</strong> de la versión de prueba local en GitHub Pages.
-          Aún puedes consultar, editar estados y ver comprobantes, pero para agregar más pedidos sigue estos 2 pasos:
+          Alcanzaste el límite de <strong>100 pedidos con foto adjunta</strong> en la versión local de GitHub Pages.
+          <strong>Puedes seguir creando pedidos normalmente sin adjuntar foto</strong>, o migrar tu respaldo a Firebase para continuar adjuntando comprobantes en la nube:
         </p>
 
         <div class="backup-steps" style="margin-top:0;margin-bottom:1rem;">
@@ -701,7 +704,7 @@
               <span class="step-pill">1</span>
               <div>
                 <strong>Descarga tu respaldo completo</strong>
-                <p class="step-desc">Incluye tus 100 pedidos, tarifas, casillero y fotografías comprimidas de transferencias.</p>
+                <p class="step-desc">Incluye todos tus pedidos, tarifas, casillero y las 100 fotografías comprimidas de transferencias.</p>
               </div>
             </div>
             <div class="backup-actions">
@@ -714,8 +717,8 @@
             <div class="backup-step-head">
               <span class="step-pill step-pill-alt">2</span>
               <div>
-                <strong>Continúa en la versión con inicio de sesión</strong>
-                <p class="step-desc">Abre DROPPED en Firebase, inicia sesión y sube tu respaldo para sincronizar en la nube sin límite local.</p>
+                <strong>Restaura en la versión con inicio de sesión</strong>
+                <p class="step-desc">Abre DROPPED en Firebase, inicia sesión y sube tu respaldo para sincronizar y seguir adjuntando fotos.</p>
               </div>
             </div>
             <div class="backup-actions">
@@ -727,7 +730,7 @@
         </div>
 
         <div class="modal-footer">
-          <button class="btn btn-ghost btn-sm" id="limit-modal-ok" type="button">Entendido</button>
+          <button class="btn btn-ghost btn-sm" id="limit-modal-ok" type="button">Seguir sin fotos</button>
         </div>
       </div>
     </div>

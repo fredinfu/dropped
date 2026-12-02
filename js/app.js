@@ -139,8 +139,12 @@
   // =========================================================================
   // RENDER: GLOBAL / TOPBAR
   // =========================================================================
-  function isLocalLimitReached() {
-    return state.orders.length >= LOCAL_LIMITS.MAX_ORDERS;
+  function getReceiptPhotoCount(excludeOrderId = null) {
+    return state.orders.filter((o) => Boolean(o.receiptImage) && o.id !== excludeOrderId).length;
+  }
+
+  function isReceiptLimitReached(excludeOrderId = null) {
+    return getReceiptPhotoCount(excludeOrderId) >= LOCAL_LIMITS.MAX_RECEIPT_PHOTOS;
   }
 
   function openLimitModal() {
@@ -154,7 +158,7 @@
 
   function syncGlobalUI() {
     $("#topbar-exchange-rate").value = state.settings.exchangeRate;
-    $("#nav-orders-count").textContent = `${state.orders.length}/${LOCAL_LIMITS.MAX_ORDERS}`;
+    $("#nav-orders-count").textContent = state.orders.length;
 
     const isDemo = state.mode === "demo";
     $("#demo-banner").classList.toggle("hidden", !isDemo);
@@ -163,18 +167,18 @@
     $("#topbar-mode-label").textContent = isDemo ? "Modo Demo" : "Ver Demo";
     $("#sidebar-mode-btn").textContent = isDemo ? "Iniciar de cero" : "Ver Modo Demo";
 
-    // Banner de límite de 100 pedidos en versión local (aviso desde 80)
-    const count = state.orders.length;
+    // Banner de límite de 100 pedidos con foto en versión local (aviso desde 80 fotos)
+    const photoCount = getReceiptPhotoCount();
     const limitBanner = $("#limit-banner");
-    const showLimitBanner = count >= LOCAL_LIMITS.WARN_AT;
+    const showLimitBanner = photoCount >= LOCAL_LIMITS.WARN_RECEIPTS_AT;
     limitBanner.classList.toggle("hidden", !showLimitBanner);
     if (showLimitBanner) {
-      const full = count >= LOCAL_LIMITS.MAX_ORDERS;
+      const full = photoCount >= LOCAL_LIMITS.MAX_RECEIPT_PHOTOS;
       limitBanner.classList.toggle("is-full", full);
-      $("#limit-banner-tag").textContent = `${count} / ${LOCAL_LIMITS.MAX_ORDERS}`;
+      $("#limit-banner-tag").textContent = `${photoCount} / ${LOCAL_LIMITS.MAX_RECEIPT_PHOTOS} fotos`;
       $("#limit-banner-msg").textContent = full
-        ? "Límite de 100 pedidos alcanzado en la versión local. Exporta tu respaldo y continúa en Firebase."
-        : `Llevas ${count} de ${LOCAL_LIMITS.MAX_ORDERS} pedidos en la versión local. Prepara tu respaldo para migrar a Firebase.`;
+        ? "Límite de 100 fotos alcanzado. Puedes seguir creando pedidos sin foto o migrar tu respaldo a Firebase."
+        : `Llevas ${photoCount} de ${LOCAL_LIMITS.MAX_RECEIPT_PHOTOS} pedidos con foto en la versión local. Prepara tu respaldo para Firebase.`;
     }
 
     updateClientsDatalist();
@@ -216,11 +220,12 @@
       .join("");
 
     // 2. Tarjetas KPI
+    const photoCount = getReceiptPhotoCount();
     $("#dashboard-kpis").innerHTML = `
       <div class="kpi-card">
         <span class="kpi-label">Clientes / Paquetes</span>
         <span class="kpi-value">${metrics.activeClients} <span style="font-size:0.95rem;color:var(--text-muted);font-weight:600">/ ${metrics.totalOrders}</span></span>
-        <span class="kpi-sub">Cupo versión local: ${metrics.totalOrders} / ${LOCAL_LIMITS.MAX_ORDERS} pedidos</span>
+        <span class="kpi-sub">Pedidos con foto: ${photoCount} / ${LOCAL_LIMITS.MAX_RECEIPT_PHOTOS}</span>
       </div>
       <div class="kpi-card">
         <span class="kpi-label">Libras Acumuladas</span>
@@ -434,6 +439,14 @@
     const img = $("#order-receipt-preview");
     const removeBtn = $("#order-receipt-remove");
     const meta = $("#order-receipt-meta");
+    const uploadLabel = $("#order-receipt-upload-label");
+    const limitBtn = $("#order-receipt-limit-btn");
+
+    const editingId = $("#order-id").value || null;
+    const locked = !state.draftReceiptImage && isReceiptLimitReached(editingId);
+
+    uploadLabel.classList.toggle("hidden", locked);
+    limitBtn.classList.toggle("hidden", !locked);
 
     if (state.draftReceiptImage) {
       img.src = state.draftReceiptImage;
@@ -444,7 +457,9 @@
       img.removeAttribute("src");
       wrap.classList.add("hidden");
       removeBtn.classList.add("hidden");
-      meta.textContent = "Sin comprobante adjunto";
+      meta.textContent = locked
+        ? "Límite de 100 fotos alcanzado (puedes guardar el pedido sin foto)"
+        : "Sin comprobante adjunto";
     }
   }
 
@@ -470,15 +485,9 @@
   }
 
   function openOrderModal(orderId = null) {
-    // Si es un pedido nuevo y ya se alcanzó el límite de 100 pedidos locales, abrir modal de migración a Firebase
-    if (!orderId && isLocalLimitReached()) {
-      openLimitModal();
-      return;
-    }
-
     const form = $("#order-form");
     form.reset();
-    $("#order-id").value = "";
+    $("#order-id").value = orderId || "";
     setModalReceiptPreview("");
 
     if (orderId) {
@@ -562,9 +571,12 @@
     const values = readOrderFormValues();
     const existingIdx = state.orders.findIndex((o) => o.id === values.id);
 
-    if (existingIdx < 0 && isLocalLimitReached()) {
-      closeOrderModal();
+    // El límite de 100 aplica únicamente a pedidos con foto adjunta
+    if (values.receiptImage && isReceiptLimitReached(existingIdx >= 0 ? values.id : null)) {
+      values.receiptImage = "";
+      setModalReceiptPreview("");
       openLimitModal();
+      showToast("Límite de 100 fotos alcanzado. Guarda el pedido sin foto o migra a Firebase.");
       return;
     }
 
@@ -949,6 +961,8 @@
       setModalReceiptPreview("");
     });
 
+    $("#order-receipt-limit-btn").addEventListener("click", openLimitModal);
+
     // Lightbox de comprobante
     $("#receipt-modal-close").addEventListener("click", closeReceiptLightbox);
     $("#receipt-modal-ok").addEventListener("click", closeReceiptLightbox);
@@ -1055,9 +1069,10 @@
       reader.onload = () => {
         try {
           const parsed = parseBackupFile(String(reader.result), file.name);
-          if (parsed.orders.length > LOCAL_LIMITS.MAX_ORDERS) {
+          const importedPhotos = parsed.orders.filter((o) => Boolean(o.receiptImage)).length;
+          if (importedPhotos > LOCAL_LIMITS.MAX_RECEIPT_PHOTOS) {
             if (closeWelcome) $("#welcome-modal").classList.add("hidden");
-            showToast(`Este respaldo tiene ${parsed.orders.length} pedidos (límite local: ${LOCAL_LIMITS.MAX_ORDERS}). Restáuralo en Firebase.`);
+            showToast(`Este respaldo tiene ${importedPhotos} fotos (límite local: ${LOCAL_LIMITS.MAX_RECEIPT_PHOTOS}). Restáuralo en Firebase.`);
             openLimitModal();
             return;
           }
